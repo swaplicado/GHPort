@@ -14,6 +14,7 @@ use \App\Models\Adm\Holiday;
 use Carbon\Carbon;
 use App\Constants\SysConst;
 use App\Utils\usersInSystemUtils;
+use App\Utils\ProcessMessageUtils;
 
 class ExportUtils {
 
@@ -316,10 +317,18 @@ class ExportUtils {
             $result = $oController->acceptRequest($newRequest);
         } catch (\Throwable $th) {
             \Log::error($th);
+            $isException = true;
             $result = json_encode(['success' => false, 'error' => $th->getMessage()]);
         }
 
         $oResult = json_decode($result);
+        processMessageUtils::registerResult(
+            processMessageUtils::REQUEST_APPLICATION,
+            $oVacation->application_id,
+            processMessageUtils::ACTION_APROBAR,
+            $oResult,
+            $isException
+        );
         return json_encode(['success' => $oResult->success, 'message' => $oResult->message]);
     }
 
@@ -335,10 +344,19 @@ class ExportUtils {
             $result = $oController->approbeIncidence($newRequest);
         } catch (\Throwable $th) {
             \Log::error($th);
+            $isException = true;
             $result = json_encode(['success' => false, 'error' => $th->getMessage()]);
         }
 
         $oResult = json_decode($result);
+        processMessageUtils::registerResult(
+            processMessageUtils::REQUEST_APPLICATION,
+            $oIncidence->application_id,
+            processMessageUtils::ACTION_APROBAR,
+            $oResult,
+            $isException
+        );
+
         return json_encode(['success' => $oResult->success, 'message' => $oResult->message]);
     }
 
@@ -354,10 +372,19 @@ class ExportUtils {
             $result = $oController->approbePermission($newRequest);
         } catch (\Throwable $th) {
             \Log::error($th);
+            $isException = true;
             $result = json_encode(['success' => false, 'error' => $th->getMessage()]);
         }
 
-        $oResult = json_decode($result);
+       $oResult = json_decode($result);
+        processMessageUtils::registerResult(
+            processMessageUtils::REQUEST_PERMISSION,
+            $oPermission->permission_id,
+            processMessageUtils::ACTION_APROBAR,
+            $oResult,
+            $isException
+        );
+
         return json_encode(['success' => $oResult->success, 'message' => $oResult->message]);
     }
 
@@ -373,9 +400,17 @@ class ExportUtils {
             $result = $oController->rejectRequest($newRequest);
         } catch (\Throwable $th) {
             \Log::error($th);
+            $isException = true;
             $result = json_encode(['success' => false, 'error' => $th->getMessage()]);
         }
         $oResult = json_decode($result);
+        processMessageUtils::registerResult(
+            processMessageUtils::REQUEST_APPLICATION,
+            $oVacation->application_id,
+            processMessageUtils::ACTION_RECHAZAR,
+            $oResult,
+            $isException
+        );
         return json_encode(['success' => $oResult->success, 'message' => $oResult->message]);
     }
 
@@ -391,9 +426,17 @@ class ExportUtils {
             $result = $oController->rejectIncidence($newRequest);
         } catch (\Throwable $th) {
             \Log::error($th);
+            $isException = true;
             $result = json_encode(['success' => false, 'error' => $th->getMessage()]);
         }
         $oResult = json_decode($result);
+        processMessageUtils::registerResult(
+            processMessageUtils::REQUEST_APPLICATION,
+            $oIncidence->application_id,
+            processMessageUtils::ACTION_RECHAZAR,
+            $oResult,
+            $isException
+        );
         return json_encode(['success' => $oResult->success, 'message' => $oResult->message]);
     }
 
@@ -409,9 +452,17 @@ class ExportUtils {
             $result = $oController->rejectPermission($newRequest);
         } catch (\Throwable $th) {
             \Log::error($th);
+            $isException = true;
             $result = json_encode(['success' => false, 'error' => $th->getMessage()]);
         }
         $oResult = json_decode($result);
+        processMessageUtils::registerResult(
+            processMessageUtils::REQUEST_PERMISSION,
+            $oPermission->permission_id,
+            processMessageUtils::ACTION_RECHAZAR,
+            $oResult,
+            $isException
+        );
         return json_encode(['success' => $oResult->success, 'message' => $oResult->message]);
     }
 
@@ -427,9 +478,17 @@ class ExportUtils {
             $result = $oController->discardRequest($newRequest);
         } catch (\Throwable $th) {
             \Log::error($th);
+            $isException = true;
             $result = json_encode(['success' => false, 'error' => $th->getMessage()]);
         }
         $oResult = json_decode($result);
+        processMessageUtils::registerResult(
+            processMessageUtils::REQUEST_APPLICATION,
+            $oVacation->application_id,
+            processMessageUtils::ACTION_DESCARTAR,
+            $oResult,
+            $isException
+        );
         return json_encode(['success' => $oResult->success, 'message' => $oResult->message ?? 'Incidencia descartada correctamente']);
     }
 
@@ -445,9 +504,17 @@ class ExportUtils {
             $result = $oController->discardRequest($newRequest);
         } catch (\Throwable $th) {
             \Log::error($th);
+            $isException = true;
             $result = json_encode(['success' => false, 'error' => $th->getMessage()]);
         }
         $oResult = json_decode($result);
+        processMessageUtils::registerResult(
+            processMessageUtils::REQUEST_APPLICATION,
+            $oIncidence->application_id,
+            processMessageUtils::ACTION_DESCARTAR,
+            $oResult,
+            $isException
+        );
         return json_encode(['success' => $oResult->success, 'message' => $oResult->message ?? 'Incidencia descartada correctamente']);
     }
 
@@ -463,9 +530,17 @@ class ExportUtils {
             $result = $oController->discardRequest($newRequest);
         } catch (\Throwable $th) {
             \Log::error($th);
+            $isException = true;
             $result = json_encode(['success' => false, 'error' => $th->getMessage()]);
         }
         $oResult = json_decode($result);
+        processMessageUtils::registerResult(
+            processMessageUtils::REQUEST_PERMISSION,
+            $oPermission->application_id,
+            processMessageUtils::ACTION_DESCARTAR,
+            $oResult,
+            $isException
+        );
         return json_encode(['success' => $oResult->success, 'message' => $oResult->message ?? 'Incidencia descartada correctamente']);
     }
 

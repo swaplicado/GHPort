@@ -18,6 +18,7 @@ use App\Http\Controllers\Adm\holidaysController;
 use App\Http\Controllers\Adm\VacationsController;
 use App\Http\Controllers\Adm\UsersPhotosController;
 use App\Models\Adm\UsersPhotos;
+use App\Models\Adm\PayrollCut;
 use App\User;
 use App\Constants\SysConst;
 use App\SReports\Vacations_report;
@@ -35,6 +36,7 @@ class SyncController extends Controller
                 \App\Utils\Configuration::setConfiguration('syncExecution', true);
                 $synchronized = SyncController::synchronizeWithERP($config->lastSyncDateTime);
                 $photos = SyncController::SyncPhotos();
+                SyncController::syncPayrollCuts();
                 // $synchronized = true;
         
                 if($synchronized){
@@ -139,6 +141,86 @@ class SyncController extends Controller
         }
         
         return true;
+    }
+
+    /**
+     * Obtiene de CAP los cortes semanales y quincenales hasta la fecha y los guarda en payroll_cuts.
+     * @param string|null $date formato "YYYY-MM-DD"; si es null se usa hoy
+     */
+    public static function syncPayrollCuts($date = null)
+    {
+        try{
+            $config = \App\Utils\Configuration::getConfigurations();
+
+            $loginCAPDATA = GlobalUsersUtils::loginToCAP();
+            if (!isset($loginCAPDATA->access_token)) {
+                \Log::error('syncPayrollCuts: no se pudo hacer login a CAP');
+                return false;
+            }
+
+            $client = new Client([
+                'base_uri' => $config->urlSyncCAP,
+                'timeout' => 30.0,
+            ]);
+
+            $response = $client->request('GET', 'payrollcuts', [
+              'headers' => [
+                'Authorization' => $loginCAPDATA->token_type . ' ' . $loginCAPDATA->access_token,
+                'Accept' => 'application/json',
+              ],
+              'query' => [
+                'date' => $date ?? Carbon::today()->toDateString(),
+              ],  
+            ]);
+
+            $jsonString = $response->getBody()->getContents();
+            $data = json_decode($jsonString);
+
+            if(!isset($data->status) || $data->status != 'success'){
+                \Log::error('syncPayrollCuts: respuesta invalida de CAP: ' . $jsonString);
+                return false;
+            }
+
+            \DB::beginTransaction();
+            SyncController::savePayrollCuts('week', $data->data->week);
+            SyncController::savePayrollCuts('biweek', $data->data->biweek);
+            \DB::commit();
+        } catch (\Throwable $th) {
+            \DB::rollBack();
+            \Log::error($th);
+            return false;
+        }
+        return true;
+    }
+
+    public static function savePayrollCuts($type, $data)
+    {
+        $lCuts = [];
+        if(isset($data->cuts)){
+            $lCuts = $data->cuts;
+        }
+
+        if(!is_null($data->current)){
+            $lCuts[] = $data->current;
+        }
+
+        foreach($lCuts as $cut){
+            $oCut = PayrollCut::where('type', $type)
+                            ->where('year', $cut->year)
+                            ->where('num', $cut->num)
+                            ->first();
+
+            if(is_null($oCut)){
+                $oCut = new PayrollCut();
+                $oCut->type = $type;
+                $oCut->year = $cut->year;
+                $oCut->num = $cut->num;
+            }
+
+            $oCut->start_date = $cut->start_date;
+            $oCut->end_date = $cut->end_date;
+            $oCut->save();
+        }
     }
 
     public static function SyncPhotos(){

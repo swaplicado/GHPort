@@ -20,6 +20,7 @@ use App\Mail\authorizePermissionMail;
 use App\Utils\notificationsUtils;
 use GuzzleHttp\Client;
 use \App\Utils\incidencesUtils;
+use App\Utils\PayrollCutsUtils;
 use stdClass;
 
 class permissionController extends Controller
@@ -244,7 +245,7 @@ class permissionController extends Controller
                 $permission->entry_time = $messageNoSchedule;
                 $permission->departure_time = $messageNoSchedule;
             }
-                
+            PayrollCutsUtils::setApprovalDeadline($permission);    
             $permission->save();
 
             $lPermissions = permissionsUtils::getUserPermissions($employee_id,$class_id);
@@ -302,6 +303,7 @@ class permissionController extends Controller
             $permission->updated_by = \Auth::user()->id;
             $permission->intermediate_out = $interOut;
             $permission->intermediate_return = $interReturn;
+            PayrollCutsUtils::setApprovalDeadline($permission);
             $permission->update();
 
             $lPermissions = permissionsUtils::getUserPermissions($employee_id,$class_id);
@@ -557,6 +559,9 @@ class permissionController extends Controller
             $permission->request_status_id = SysConst::APPLICATION_ENVIADO;
             $permission->date_send_n = $date->toDateString();
             $permission->requested_client = $request->requested_client;
+            if($permission->approval_deadline_date_n === null){
+                PayrollCutsUtils::setApprovalDeadline($permission);
+            }
             $permission->update();
 
             $user = \DB::table('users')

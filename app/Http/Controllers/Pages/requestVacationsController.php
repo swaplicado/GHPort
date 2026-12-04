@@ -31,6 +31,7 @@ use App\Utils\recoveredVacationsUtils;
 use App\Utils\notificationsUtils;
 use App\Utils\incidencesUtils;
 use App\Utils\usersInSystemUtils;
+use App\Utils\PayrollCutsUtils;
 
 class requestVacationsController extends Controller
 {
@@ -1024,6 +1025,7 @@ class requestVacationsController extends Controller
             \DB::beginTransaction();
             $application->request_status_id = SysConst::APPLICATION_ENVIADO;
             $application->date_send_n = Carbon::now()->toDateString();
+            PayrollCutsUtils::setApprovalDeadline($application);
             $application->update();
             \DB::commit();
         } catch (\Throwable $th) {

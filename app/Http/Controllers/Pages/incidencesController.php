@@ -23,6 +23,7 @@ use Carbon\Carbon;
 use App\Mail\authorizeIncidenceMail;
 use App\Utils\notificationsUtils;
 use GuzzleHttp\Client;
+use App\Utils\PayrollCutsUtils;
 
 class incidencesController extends Controller
 {
@@ -211,6 +212,7 @@ class incidencesController extends Controller
             $application->type_incident_id = $type_incident_id;
             $application->emp_comments_n = $comments;
             $application->is_deleted = false;
+            PayrollCutsUtils::setApprovalDeadline($application);
             $application->save();
 
             if($type_incident_id == SysConst::TYPE_CUMPLEAÑOS){
@@ -287,6 +289,7 @@ class incidencesController extends Controller
             $application->return_date = $return_date;
             $application->ldays = json_encode($lDays);
             $application->emp_comments_n = $comments;
+            PayrollCutsUtils::setApprovalDeadline($application);
             $application->update();
 
             $applicationVsType = ApplicationVsTypes::where('application_id', $application->id_application)->first();
@@ -448,6 +451,9 @@ class incidencesController extends Controller
             $application->date_send_n = $date->toDateString();
             $application->send_default = isset($lSuperviser[0]->is_default);
             $application->requested_client = $request->requested_client;
+            if(is_null($application->approval_deadline_date_n)){
+                PayrollCutsUtils::setApprovalDeadline($application);
+            }
             $application->update();
 
             foreach($lSuperviser as $superviser){

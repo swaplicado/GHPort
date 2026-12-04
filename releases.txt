@@ -219,3 +219,14 @@ Autor: Cesar Orozco
 
 Resumen:
 - Bug fix envio de correo para el descarte.
+
+========================================
+RELEASE
+Fecha: 04-12-2026
+Autor: Cesar Orozco
+========================================
+
+Resumen:
+- Funcionalidad para recibir fechas de corte y guardarlas.
+- Usar las fechas para colocar fecha limite a las incidencias que se pidan.
+- Se agrega en los datos que se envian a PGH Movil

@@ -23,6 +23,7 @@ class Application extends Model
         'user_apr_rej_id',
         'approved_date_n',
         'rejected_date_n',
+        'approval_deadline_date_n',
         'sup_comments_n',
         'emp_comments_n',
         'is_deleted',

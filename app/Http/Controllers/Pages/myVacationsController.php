@@ -24,6 +24,7 @@ use \App\Utils\folioUtils;
 use App\Utils\recoveredVacationsUtils;
 use App\Utils\notificationsUtils;
 use App\Utils\incidencesUtils;
+use App\Utils\PayrollCutsUtils;
 use App\Http\Controllers\Sys\CheckVacationsToExpireController;
 
 class myVacationsController extends Controller
@@ -178,6 +179,8 @@ class myVacationsController extends Controller
             $application->type_incident_id = SysConst::TYPE_VACACIONES;
             $application->emp_comments_n = $comments;
             $application->is_deleted = false;
+            PayrollCutsUtils::setApprovalDeadline($application);
+
             $application->save();
 
             $applicationVsType = new ApplicationVsTypes();
@@ -290,6 +293,7 @@ class myVacationsController extends Controller
             $user = EmployeeVacationUtils::getEmployeeVacationsData($employee_id, true, 1);
 
             if(($user->tot_vacation_remaining + $user->prox_vac_days) < $takedDays){
+                \DB::rollBack();   
                 return json_encode(['success' => false, 'message' => 'Actualmente no tienes los días de vacaciones solicitados. Por favor, ingresa un número menor de días de vacaciones para continuar, o si necesitas aclaraciones, consulta con el área de gestión humana', 'icon' => 'warning']);
             }
     
@@ -312,6 +316,8 @@ class myVacationsController extends Controller
             $application->ldays = $lDays;
             $application->emp_comments_n = $comments;
             $application->is_deleted = 0;
+            PayrollCutsUtils::setApprovalDeadline($application);
+
             $application->update();
 
             $applicationVsType = ApplicationVsTypes::where('application_id', $application->id_application)->first();
@@ -461,6 +467,9 @@ class myVacationsController extends Controller
             $application->send_default = isset($lSuperviser[0]->is_default);
             // $application->folio_n = $this->makeFolio($date, $application->user_id);
             $application->requested_client = $request->requested_client;
+            if(is_null($application->approval_deadline_date_n)){
+                PayrollCutsUtils::setApprovalDeadline($application);
+            }
             $application->update();
 
             $application_log = new ApplicationLog();
