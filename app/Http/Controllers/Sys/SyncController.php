@@ -36,7 +36,8 @@ class SyncController extends Controller
                 \App\Utils\Configuration::setConfiguration('syncExecution', true);
                 $synchronized = SyncController::synchronizeWithERP($config->lastSyncDateTime);
                 $photos = SyncController::SyncPhotos();
-                SyncController::syncPayrollCuts();
+                SyncController::syncPayrollCuts(Carbon::today()->year);
+                SyncController::syncPayrollCuts(Carbon::today()->addYear()->year);
                 // $synchronized = true;
         
                 if($synchronized){
@@ -145,12 +146,16 @@ class SyncController extends Controller
 
     /**
      * Obtiene de CAP los cortes semanales y quincenales hasta la fecha y los guarda en payroll_cuts.
-     * @param string|null $date formato "YYYY-MM-DD"; si es null se usa hoy
+     * @param string|null $year formato "YYYY-MM-DD"; si es null se usa hoy
      */
-    public static function syncPayrollCuts($date = null)
+    public static function syncPayrollCuts($year = null)
     {
         try{
             $config = \App\Utils\Configuration::getConfigurations();
+
+            if(is_null($year)){
+                $year = Carbon::today()->year;
+            }
 
             $loginCAPDATA = GlobalUsersUtils::loginToCAP();
             if (!isset($loginCAPDATA->access_token)) {
@@ -169,8 +174,8 @@ class SyncController extends Controller
                 'Accept' => 'application/json',
               ],
               'query' => [
-                'date' => $date ?? Carbon::today()->toDateString(),
-              ],  
+                    'year' => $year,
+                ],  
             ]);
 
             $jsonString = $response->getBody()->getContents();
@@ -193,15 +198,10 @@ class SyncController extends Controller
         return true;
     }
 
-    public static function savePayrollCuts($type, $data)
+    public static function savePayrollCuts($type, $lCuts)
     {
-        $lCuts = [];
-        if(isset($data->cuts)){
-            $lCuts = $data->cuts;
-        }
-
-        if(!is_null($data->current)){
-            $lCuts[] = $data->current;
+        if(is_null($lCuts)){
+            return;
         }
 
         foreach($lCuts as $cut){
@@ -281,6 +281,8 @@ class SyncController extends Controller
                 $synchronized = SyncController::synchronizeWithERP($config->lastSyncDateTime);
                 $photos = SyncController::SyncPhotos();
                 // $synchronized = true;
+                // Cortes de prenómina desde CAP (no afecta $synchronized)
+                SyncController::syncPayrollCuts();
         
                 if($synchronized){
                      $newDate = Carbon::now();
