@@ -313,6 +313,7 @@ class ExportUtils {
      * @return bool|string
      */
     public static function authorizeVacations($oVacation) {
+        $isException = false; 
         try {
             $newRequest = new Request((array)$oVacation);
             $oController = app(requestVacationsController::class);
@@ -340,6 +341,7 @@ class ExportUtils {
      * @return bool|string
      */
     public static function authorizeIncidence($oIncidence) {
+        $isException = false; 
         try {
             $newRequest = new Request((array)$oIncidence);
             $oController = app(requestIncidencesController::class);
@@ -368,6 +370,7 @@ class ExportUtils {
      * @return bool|string
      */
     public static function authorizePermission($oPermission) {
+        $isException = false; 
         try {
             $newRequest = new Request((array)$oPermission);
             $oController = app(requestPermissionController::class);
@@ -396,6 +399,7 @@ class ExportUtils {
      * @return bool|string
      */
     public static function rejectVacations($oVacation) {
+        $isException = false; 
         try {
             $newRequest = new Request((array)$oVacation);
             $oController = app(requestVacationsController::class);
@@ -422,6 +426,7 @@ class ExportUtils {
      * @return bool|string
      */
     public static function rejectIncidence($oIncidence) {
+        $isException = false; 
         try {
             $newRequest = new Request((array)$oIncidence);
             $oController = app(requestIncidencesController::class);
@@ -448,6 +453,7 @@ class ExportUtils {
      * @return bool|string
      */
     public static function rejectPermission($oPermission) {
+        $isException = false; 
         try {
             $newRequest = new Request((array)$oPermission);
             $oController = app(requestPermissionController::class);
@@ -474,6 +480,7 @@ class ExportUtils {
      * @return bool|string
      */
     public static function discardVacations($oVacation) {
+        $isException = false; 
         try {
             $newRequest = new Request((array)$oVacation);
             $oController = app(requestVacationsController::class);
@@ -500,6 +507,7 @@ class ExportUtils {
      * @return bool|string
      */
     public static function discardIncidence($oIncidence) {
+        $isException = false; 
         try {
             $newRequest = new Request((array)$oIncidence);
             $oController = app(requestIncidencesController::class);
@@ -526,6 +534,7 @@ class ExportUtils {
      * @return bool|string
      */
     public static function discardPermission($oPermission) {
+        $isException = false; 
         try {
             $newRequest = new Request((array)$oPermission);
             $oController = app(requestPermissionController::class);

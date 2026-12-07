@@ -611,9 +611,9 @@ class requestVacationsController extends Controller
         // \Auth::user()->IsMyEmployee($request->id_user);
         delegationUtils::getAutorizeRolUser([SysConst::JEFE, SysConst::ADMINISTRADOR, SysConst::GH]);
         $application = Application::findOrFail($request->id_application);
-        if(!$application->send_default){
-            delegationUtils::getIsMyEmployeeUser($request->id_user);
-        }
+        // if(!$application->send_default){
+        //     delegationUtils::getIsMyEmployeeUser($request->id_user);
+        // }
         try {
 
             $arrRequestStatus = [
