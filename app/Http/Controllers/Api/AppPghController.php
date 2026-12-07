@@ -588,7 +588,7 @@ class AppPghController extends Controller
                 $event = $lEventsType->firstWhere('type_key', $incident->type_key);
                 switch ($event->type_class) {
                     case 'VACATION':
-                        $incident->application_id = $incident->id;
+                        $incident->id_application = $incident->id;
                         $incident->system_result = ExportUtils::discardVacations($incident);
                         break;
                     case 'INCIDENT':

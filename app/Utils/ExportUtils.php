@@ -326,7 +326,7 @@ class ExportUtils {
         $oResult = json_decode($result);
         processMessageUtils::registerResult(
             processMessageUtils::REQUEST_APPLICATION,
-            $oVacation->application_id,
+            $oVacation->id_application,
             processMessageUtils::ACTION_APROBAR,
             $oResult,
             $isException
@@ -408,7 +408,7 @@ class ExportUtils {
         $oResult = json_decode($result);
         processMessageUtils::registerResult(
             processMessageUtils::REQUEST_APPLICATION,
-            $oVacation->application_id,
+            $oVacation->id_application,
             processMessageUtils::ACTION_RECHAZAR,
             $oResult,
             $isException
@@ -486,7 +486,7 @@ class ExportUtils {
         $oResult = json_decode($result);
         processMessageUtils::registerResult(
             processMessageUtils::REQUEST_APPLICATION,
-            $oVacation->application_id,
+            $oVacation->id_application,
             processMessageUtils::ACTION_DESCARTAR,
             $oResult,
             $isException
@@ -538,7 +538,7 @@ class ExportUtils {
         $oResult = json_decode($result);
         processMessageUtils::registerResult(
             processMessageUtils::REQUEST_PERMISSION,
-            $oPermission->application_id,
+            $oPermission->permission_id,
             processMessageUtils::ACTION_DESCARTAR,
             $oResult,
             $isException
