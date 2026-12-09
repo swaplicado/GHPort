@@ -85,7 +85,7 @@ class UsersController extends Controller
         $tokName = ['firstname' => $jUser->firstname, 'lastname1' => $jUser->lastname1, 'lastname2' => $jUser->lastname2, 'num_employee' => $jUser->num_employee];
         $currectDate = Carbon::now()->toDateString();
         // $orgChartJob = $this->lOrgChartJobs->where('ext_job_id', $this->lJobs[$jUser->siie_job_id])->first();
-        $comp = !is_null($this->lCompanies->where('external_id', $jUser->company_id)->first()) ? $this->lCompanies->where('external_id', $jUser->company_id)->first()->id_company : 6;
+        $comp = !is_null($this->lCompanies->where('external_id', $jUser->company_id)->first()) ? $this->lCompanies->where('external_id', $jUser->company_id)->first()->id_company : 1;
         $full_name_ui = '';
         $ui = $config->name_ui;
         for($i = 0; $i < sizeof($ui); $i++){
@@ -284,7 +284,7 @@ class UsersController extends Controller
             $oJob = Job::find(1);
         }   
         $orgChartJob = OrgChartUtils::getOrgChartJobByJob($oJob->id_job);
-        $comp = !is_null($this->lCompanies->where('external_id', $jUser->company_id)->first()) ? $this->lCompanies->where('external_id', $jUser->company_id)->first()->id_company : 6;
+        $comp = !is_null($this->lCompanies->where('external_id', $jUser->company_id)->first()) ? $this->lCompanies->where('external_id', $jUser->company_id)->first()->id_company : 1;
         $oUser = new User();
 
         $oUser->username = $username;

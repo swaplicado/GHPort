@@ -596,7 +596,7 @@ class AppPghController extends Controller
                         $incident->system_result = ExportUtils::discardIncidence($incident);
                         break;
                     case 'PERMISSION':
-                        $incident->application_id = $incident->id;
+                        $incident->permission_id = $incident->id;
                         $incident->system_result = ExportUtils::discardPermission($incident);
                         break;
                     
