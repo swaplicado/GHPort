@@ -841,7 +841,7 @@ class requestVacationsController extends Controller
                         ->first();
 
             if(is_null($user->institutional_mail) || trim($user->institutional_mail) === ''){
-                $message = 'En este momento no es posible enviar el correo electrónico porque el usuario: ' . $user->full_name . ' no cuenta con una dirección registrada en el sistema. Solicita una dirección de correo electrónico a GH para fines de comunicación.';
+                $message = 'No fue posible enviar el correo electrónico porque el usuario: ' . $user->full_name . ' no cuenta con un email registrado en el sistema. Comunicate con el área de gestión humana.';
             }else{
                 $message = 'El correo electrónico no pudo ser enviado. Te recomendamos verificar tu conexión a internet para resolver el problema (de ser necesario comunícate con el área de sistemas).';
             }
