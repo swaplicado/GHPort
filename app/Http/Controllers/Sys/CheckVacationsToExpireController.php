@@ -52,6 +52,9 @@ class CheckVacationsToExpireController extends Controller
                     $days = Carbon::now()->diffInDays($date_expiration);
                     $oTime = self::daysToMonthsAndDays($days);
                     if ($days <= $config->daysToShowVacationExpiredMessage) {
+                        $isOneDay = $vacToExpired == 1;
+                        $msgBody = $vacToExpired . ($isOneDay ? ' día' : ' días') . ' de vacaciones del aniversario ' . $vac->id_anniversary . '°, '
+                                    . ($isOneDay ? 'vence' : 'vencen') . ' el ' . $date_expiration->locale('es')->isoFormat('ddd DD/MMM/YYYY') . '.';
                         $arrInfoVact[] = [
                             'vacToExpired' => $vacToExpired,
                             'daysToExpired' => $days,
@@ -60,8 +63,8 @@ class CheckVacationsToExpireController extends Controller
                             'year' => $vac->year,
                             'date_start' => $vac->date_start,
                             'date_end' => $vac->date_end,
-                            'message' => 'Tienes ' . $vacToExpired . ' días de vacaciones que vencen el ' . $date_expiration->locale('es')->isoFormat('ddd DD/MMM/YYYY') . ' correspondiente a tu aniversario número ' . $vac->id_anniversary,
-                            'messageToBoos' => 'Tiene ' . $vacToExpired . ' días de vacaciones que vencen el ' . $date_expiration->locale('es')->isoFormat('ddd DD/MMM/YYYY') . ' correspondiente al aniversario número ' . $vac->id_anniversary
+                            'message' => 'Tienes ' . $msgBody,
+                            'messageToBoos' => 'Tiene ' . $msgBody
                         ];
                     }
                 }
